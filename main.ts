@@ -29,6 +29,22 @@ function check(text: string): void {
   if (!text.endsWith(".")) {
     throw new Error("entry must end with a full stop");
   }
+  if (/[\t\u0000-\u001f\u007f]/.test(text)) {
+    throw new Error("entry must contain no tabs or control characters");
+  }
+  // Family-friendly, brand-free, and link-free: the defence stands
+  // on the warm page and the wink alone, with nothing to click and
+  // no manufacturer to blame (or advertise) by name.
+  if (/(https?:\/\/|www\.|\.com\b|@)/i.test(text)) {
+    throw new Error("entry must contain no links or handles");
+  }
+  if (
+    /\b(hp|canon|epson|brother|xerox|lexmark|damn|hell|stupid|idiot)\b/i.test(
+      text,
+    )
+  ) {
+    throw new Error("entry must name no brands and stay family-friendly");
+  }
   // The em dash is multi-byte in UTF-8; keep the byte count inside the
   // same 200 limit too, so the gate passes however it counts.
   if (new TextEncoder().encode(text).length > 200) {
@@ -36,10 +52,28 @@ function check(text: string): void {
   }
   // It has to sound like the printer itself, caught five minutes
   // before the deadline, not like a bystander describing a jam.
-  for (const required of ["my defence", "jammed", "five minutes", "deadline"]) {
+  // The timing is the joke: not an hour early, when there would be
+  // time to fix the typos, and not after the deadline, when the
+  // rescue story collapses — exactly close enough to hurt.
+  for (const required of [
+    "my defence",
+    "jammed",
+    "five minutes",
+    "deadline",
+    "blinking light",
+    "winking",
+  ]) {
     if (!text.toLowerCase().includes(required)) {
       throw new Error(`entry is missing "${required}"`);
     }
+  }
+  // First-person printer voice, not third-person narration: the
+  // machine owns the jam ("I ... jammed") and the light ("me").
+  if (!/\bI\b/.test(text) || !/\bme\b/.test(text)) {
+    throw new Error("entry must speak in the printer's first person");
+  }
+  if (/\b(the printer|it jammed|he jammed|she jammed)\b/i.test(text)) {
+    throw new Error("entry must not narrate the printer from outside");
   }
 }
 
